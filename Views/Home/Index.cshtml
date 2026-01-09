@@ -1,0 +1,38 @@
+﻿@inject IConfiguration Config
+
+@{
+    ViewData["Title"] = "Home";
+    var siteKey = Config["Recaptcha:SiteKey"];
+}
+
+<h2>Verificación</h2>
+
+@if (ViewBag.Ok != null)
+{
+    <div style="border:1px solid green; padding:10px;">
+        @ViewBag.Ok
+    </div>
+}
+
+<form asp-action="Index" method="post">
+    @Html.AntiForgeryToken()
+
+    <input type="hidden" name="RecaptchaToken" id="RecaptchaToken" />
+
+    <div class="g-recaptcha"
+         data-sitekey="@siteKey"
+         data-callback="onRecaptchaOk"></div>
+
+    <div style="color:red; margin-top:10px;">
+        @Html.ValidationSummary()
+    </div>
+
+    <button type="submit" style="margin-top:10px;">Continuar</button>
+</form>
+
+<script src="https://www.google.com/recaptcha/api.js" async defer></script>
+<script>
+    function onRecaptchaOk(token) {
+        document.getElementById("RecaptchaToken").value = token;
+    }
+</script>
